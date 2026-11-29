@@ -1,0 +1,72 @@
+{{define "head"}}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:#14120f; --ink-2:#26221c; --muted:#71695e; --paper:#f6f4ef; --card:#fff; --line:#e9e4da;
+    --brand:#ff5a1f; --brand-2:#ff8a3d; --brand-deep:#d9430d; --pale:#fff0e8;
+    --ok:#0f7b45; --ok-bg:#e3f8ec; --err:#c0262d; --err-bg:#fdeaea;
+    --shadow-sm:0 1px 2px rgba(20,18,15,.05),0 2px 8px rgba(20,18,15,.04);
+    --shadow-lg:0 4px 10px rgba(20,18,15,.06),0 18px 40px rgba(20,18,15,.12);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--paper); line-height:1.55; min-height:100vh; display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  button { font:inherit; cursor:pointer; }
+  :focus-visible { outline:3px solid var(--brand-2); outline-offset:2px; }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#fff; border:0; border-radius:999px; padding:.7rem 1.25rem; font-weight:700; font-size:.92rem; text-decoration:none; box-shadow:0 6px 16px rgba(255,90,31,.3); transition:transform .15s ease,box-shadow .15s ease; }
+  .btn:hover { transform:translateY(-1px); box-shadow:0 10px 22px rgba(255,90,31,.38); }
+  .btn:active { transform:translateY(0); }
+  .btn-ghost { display:inline-flex; align-items:center; gap:.5rem; background:transparent; color:var(--ink); border:1px solid var(--line); border-radius:999px; padding:.5rem .95rem; font-weight:600; font-size:.88rem; text-decoration:none; transition:background .15s ease,border-color .15s ease; }
+  .btn-ghost:hover { background:#fff; border-color:#d8d1c4; }
+  .badge { background:var(--brand); color:#fff; border-radius:999px; min-width:1.35rem; padding:0 .35rem; font-size:.74rem; font-weight:800; line-height:1.35rem; text-align:center; }
+
+  .pod-bar { background:var(--ink); color:#cfc8bc; font:.76rem var(--mono); padding:.4rem 1rem; display:flex; flex-wrap:wrap; gap:.2rem 1.4rem; justify-content:center; align-items:center; }
+  .pod-bar b { color:#ffb088; font-weight:600; }
+  .live { display:inline-flex; align-items:center; gap:.45rem; }
+  .live::before { content:""; width:.5rem; height:.5rem; border-radius:50%; background:#34d27b; box-shadow:0 0 0 3px rgba(52,210,123,.22); }
+
+  header.site { position:sticky; top:0; z-index:10; background:rgba(246,244,239,.78); backdrop-filter:saturate(170%) blur(14px); -webkit-backdrop-filter:saturate(170%) blur(14px); border-bottom:1px solid rgba(20,18,15,.07); }
+  .nav { max-width:1180px; margin:auto; padding:.8rem 1.25rem; display:flex; align-items:center; gap:.65rem; flex-wrap:wrap; }
+  .logo { display:inline-flex; align-items:center; gap:.55rem; font-size:1.12rem; font-weight:800; letter-spacing:-.025em; text-decoration:none; margin-right:auto; }
+  .logo-mark { width:1.85rem; height:1.85rem; border-radius:.6rem; background:linear-gradient(135deg,var(--brand),var(--brand-2)); display:grid; place-items:center; color:#fff; font-size:.95rem; }
+  .nav form { display:inline; }
+  .user { color:var(--muted); font-size:.88rem; font-weight:500; margin-right:.3rem; }
+
+  main { width:100%; max-width:1180px; margin:0 auto; padding:2rem 1.25rem 4rem; flex:1; }
+  h1 { font-size:clamp(1.7rem,3.2vw,2.3rem); font-weight:800; letter-spacing:-.035em; line-height:1.15; }
+  .sub { color:var(--muted); margin-top:.35rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow-sm); }
+  .flash { padding:.75rem 1rem; border-radius:14px; font-size:.93rem; font-weight:600; }
+  .flash a { font-weight:800; margin-left:.35rem; }
+  .flash.ok { background:var(--ok-bg); color:var(--ok); }
+  .flash.err { background:var(--err-bg); color:var(--err); }
+  @media (max-width:480px) { .user { display:none; } .nav { flex-wrap:nowrap; gap:.4rem; padding:.7rem 1rem; } .logo { font-size:1rem; } .btn-ghost { padding:.4rem .7rem; font-size:.8rem; white-space:nowrap; } }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
+</style>
+{{end}}
+
+{{define "podbar"}}
+<div class="pod-bar">
+  <span class="live">pod <b>{{.Hostname}}</b></span>
+  <span>ip <b>{{.PodIP}}</b></span>
+  <span>env <b>{{.AppEnv}}</b></span>
+</div>
+{{end}}
+
+{{define "header"}}
+{{template "podbar" .}}
+<header class="site">
+  <div class="nav">
+    <a class="logo" href="/shop"><span class="logo-mark" aria-hidden="true">◆</span>{{.StoreName}}</a>
+    <span class="user">Hi, {{.Username}}</span>
+    <a class="btn-ghost" href="/cart">Cart <span class="badge">{{.CartCount}}</span></a>
+    <form method="post" action="/logout"><button class="btn-ghost" type="submit">Log out</button></form>
+  </div>
+</header>
+{{end}}

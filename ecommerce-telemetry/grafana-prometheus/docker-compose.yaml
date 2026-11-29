@@ -1,0 +1,52 @@
+# STACK 1: the shop + Grafana / Prometheus / Tempo / Loki
+#
+#   cd grafana-prometheus
+#   docker compose up --build -d
+#   ../loadgen.sh http://localhost:8080     # generate traffic so the dashboard has data
+#   docker compose down                     # stops everything in this stack (and only this stack)
+#
+#   http://localhost:8080  the shop     (dapo / xxxxxxxxxxxxx)
+#   http://localhost:3000  Grafana      -> Dashboards -> E-commerce: OpenTelemetry overview
+#
+#   ┌───────────┐  OTLP :4318  ┌──────────────────────────────────────────────┐
+#   │ ecommerce │ ───────────▶ │ observability                                │
+#   │ (our app) │              │  Collector -> Prometheus / Tempo / Loki      │
+#   └───────────┘              │                   -> Grafana (dashboards)    │
+#                              └──────────────────────────────────────────────┘
+
+name: ecommerce-grafana
+
+services:
+
+  # Our Go app (main.go + telemetry.go), built from the parent folder.
+  ecommerce:
+    build: ..
+    ports:
+      - "8080:8080"
+    environment:
+      APP_ENV: docker
+      # Where the app sends its telemetry: the Collector in the `observability`
+      # container. Containers reach each other by service name, not localhost.
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://observability:4318
+      OTEL_SERVICE_NAME: ecommerce
+      PAYMENT_FAILURE_RATE: "0.1"
+    depends_on:
+      observability:
+        condition: service_healthy   # wait until the Collector is ready
+
+  # Everything that receives, stores and displays the telemetry, in one container.
+  # The image is grafana/otel-lgtm. LGTM = Loki (logs), Grafana (dashboards),
+  # Tempo (traces), Mimir/Prometheus (metrics), plus an OpenTelemetry Collector.
+  # Meant for learning and development, not production.
+  observability:
+    image: grafana/otel-lgtm:latest
+    ports:
+      - "3000:3000" # Grafana
+      - "4317:4317" # Collector, OTLP gRPC
+      - "4318:4318" # Collector, OTLP HTTP (also lets `go run .` on your machine send here)
+    volumes:
+      # Our OpenTelemetry Collector config replaces the image's built-in one.
+      - ./otel-collector-config.yaml:/otel-lgtm/otelcol-config.yaml:ro
+      # Our Grafana dashboard, loaded automatically.
+      - ./grafana/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/ecommerce.yaml:ro
+      - ./grafana/ecommerce-dashboard.json:/otel-lgtm/ecommerce-dashboards/ecommerce-dashboard.json:ro

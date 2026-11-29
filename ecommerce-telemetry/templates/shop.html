@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Shop · {{.StoreName}}</title>
+  {{template "head" .}}
+  <style>
+    .hero { position:relative; overflow:hidden; background:var(--ink); color:#fff; border-radius:26px; padding:clamp(2rem,5vw,3.5rem); margin-bottom:1.75rem; }
+    .hero::before { content:""; position:absolute; width:520px; height:520px; right:-110px; top:-230px; border-radius:50%; background:radial-gradient(circle,rgba(255,90,31,.8),transparent 66%); }
+    .hero > * { position:relative; }
+    .pill { display:inline-block; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:.3rem .8rem; font-size:.8rem; font-weight:600; margin-bottom:1rem; }
+    .hero h1 { font-size:clamp(2rem,5vw,3.25rem); max-width:18ch; text-wrap:balance; }
+    .hero p { color:#c9c2b6; margin-top:.7rem; max-width:44ch; }
+    .flash { margin-bottom:1.25rem; }
+    .section-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1rem; }
+    .section-head h2 { font-size:1.2rem; font-weight:800; letter-spacing:-.02em; }
+    .section-head span { color:var(--muted); font-size:.88rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:1.15rem; }
+    .product { display:flex; flex-direction:column; overflow:hidden; transition:transform .2s ease,box-shadow .2s ease; }
+    .product:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); }
+    .tile { position:relative; aspect-ratio:4/3; display:grid; place-items:center; font-size:4.6rem; background:linear-gradient(145deg,#ffe9dc,#ffd3b9); }
+    .product:nth-child(4n+2) .tile { background:linear-gradient(145deg,#e6eefc,#c9dbfa); }
+    .product:nth-child(4n+3) .tile { background:linear-gradient(145deg,#e6f6ea,#c4ebd1); }
+    .product:nth-child(4n+4) .tile { background:linear-gradient(145deg,#f1e9fb,#dccbf6); }
+    .tile span { filter:drop-shadow(0 12px 14px rgba(20,18,15,.22)); transition:transform .25s ease; }
+    .product:hover .tile span { transform:scale(1.1) rotate(-4deg); }
+    .cat { position:absolute; top:.75rem; left:.75rem; background:rgba(255,255,255,.85); backdrop-filter:blur(6px); border-radius:999px; padding:.2rem .65rem; font-size:.7rem; font-weight:700; }
+    .info { padding:1.05rem 1.1rem 1.15rem; display:flex; flex-direction:column; flex:1; }
+    .info h3 { font-size:1.02rem; font-weight:700; letter-spacing:-.01em; }
+    .desc { color:var(--muted); font-size:.87rem; margin-top:.25rem; flex:1; }
+    .buy { display:flex; justify-content:space-between; align-items:center; margin-top:1rem; }
+    .price { font-weight:800; font-size:1.18rem; letter-spacing:-.02em; }
+    .buy .btn { padding:.55rem 1rem; font-size:.84rem; }
+  </style>
+</head>
+<body>
+  {{template "header" .}}
+  <main>
+    <section class="hero">
+      {{if .PromoBanner}}<span class="pill">{{.PromoBanner}}</span>{{end}}
+      <h1>Everyday things, built to last.</h1>
+      <p>A small collection of well-made gear for work, travel and home.</p>
+    </section>
+    {{if .Notice}}<div class="flash ok" role="status">✓ {{.Notice}}<a href="/cart">View cart →</a></div>{{end}}
+    <div class="section-head"><h2>All products</h2><span>{{len .Products}} items</span></div>
+    <div class="grid">
+      {{range .Products}}
+      <article class="card product">
+        <div class="tile"><em class="cat" style="font-style:normal">{{.Category}}</em><span aria-hidden="true">{{.Emoji}}</span></div>
+        <div class="info">
+          <h3>{{.Name}}</h3>
+          <p class="desc">{{.Description}}</p>
+          <div class="buy">
+            <span class="price">{{money .PriceCents}}</span>
+            <form method="post" action="/cart/add">
+              <input type="hidden" name="product_id" value="{{.ID}}">
+              <button class="btn" type="submit" aria-label="Add {{.Name}} to cart">Add to cart</button>
+            </form>
+          </div>
+        </div>
+      </article>
+      {{end}}
+    </div>
+  </main>
+</body>
+</html>

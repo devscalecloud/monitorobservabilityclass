@@ -1,0 +1,7 @@
+# Keep the image small and never bake secrets into it.
+.env
+**/.env
+datadog/
+grafana-prometheus/
+*.md
+loadgen.sh

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Order confirmed · {{.StoreName}}</title>
+  {{template "head" .}}
+  <style>
+    .done { max-width:540px; margin:1.5rem auto 0; overflow:hidden; }
+    .top { background:var(--ink); color:#fff; text-align:center; padding:2.25rem 1.5rem; position:relative; overflow:hidden; }
+    .top::before { content:""; position:absolute; width:380px; height:380px; left:50%; top:-260px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(circle,rgba(255,90,31,.8),transparent 68%); }
+    .top > * { position:relative; }
+    .tick { width:3.4rem; height:3.4rem; margin:0 auto .9rem; border-radius:50%; background:#34d27b; color:#07361d; display:grid; place-items:center; font-size:1.6rem; font-weight:800; }
+    .top p { color:#c9c2b6; margin-top:.35rem; font-size:.92rem; }
+    .body { padding:1.5rem; }
+    .id { display:flex; justify-content:space-between; align-items:center; background:var(--pale); border-radius:12px; padding:.65rem .9rem; font-size:.86rem; font-weight:600; }
+    .id code { font:700 .98rem var(--mono); color:var(--brand-deep); }
+    ul { list-style:none; padding:0; margin:1rem 0; }
+    li { display:flex; justify-content:space-between; gap:1rem; padding:.6rem 0; border-bottom:1px solid var(--line); font-size:.94rem; }
+    .sum { display:flex; justify-content:space-between; align-items:baseline; font-weight:700; margin-bottom:1.25rem; }
+    .sum strong { font-size:1.5rem; font-weight:800; letter-spacing:-.03em; }
+    .body .btn { width:100%; padding:.85rem; }
+  </style>
+</head>
+<body>
+  {{template "header" .}}
+  <main>
+    <div class="card done">
+      <div class="top">
+        <div class="tick" aria-hidden="true">✓</div>
+        <h1>Thanks, {{.Username}}!</h1>
+        <p>Your order is confirmed. This is a demo store, so nothing was charged.</p>
+      </div>
+      <div class="body">
+        <div class="id"><span>Order number</span><code>{{.OrderID}}</code></div>
+        <ul>
+          {{range .Lines}}<li><span>{{.Quantity}} × {{.Product.Name}}</span><span>{{money .SubtotalCents}}</span></li>{{end}}
+        </ul>
+        <div class="sum"><span>Total</span><strong>{{money .TotalCents}}</strong></div>
+        <a class="btn" href="/shop">Continue shopping</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

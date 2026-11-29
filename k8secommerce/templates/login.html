@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Sign in · {{.StoreName}}</title>
+  {{template "head" .}}
+  <style>
+    .split { flex:1; display:grid; grid-template-columns:1.1fr 1fr; }
+    .panel { position:relative; overflow:hidden; background:var(--ink); color:#fff; padding:3rem; display:flex; flex-direction:column; justify-content:space-between; gap:2rem; }
+    .panel::before { content:""; position:absolute; width:560px; height:560px; right:-180px; top:-160px; border-radius:50%; background:radial-gradient(circle,rgba(255,90,31,.75),transparent 66%); }
+    .panel::after { content:""; position:absolute; width:420px; height:420px; left:-140px; bottom:-170px; border-radius:50%; background:radial-gradient(circle,rgba(255,138,61,.38),transparent 68%); }
+    .panel > * { position:relative; z-index:1; }
+    .panel .logo { font-size:1.2rem; margin:0; }
+    .pitch h2 { font-size:clamp(2.1rem,4vw,3.3rem); font-weight:800; line-height:1.07; letter-spacing:-.04em; max-width:13ch; }
+    .pitch p { color:#c9c2b6; margin-top:1rem; max-width:38ch; }
+    .floaters { display:flex; gap:.75rem; flex-wrap:wrap; }
+    .floaters span { width:4rem; height:4rem; display:grid; place-items:center; font-size:1.8rem; border-radius:1.1rem; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.15); backdrop-filter:blur(6px); }
+    .form-side { display:grid; place-items:center; padding:2.5rem 1.25rem; }
+    .login { width:100%; max-width:390px; }
+    .login .sub { margin-bottom:1.5rem; }
+    .login .flash { margin-bottom:1.1rem; }
+    label { display:block; font-size:.84rem; font-weight:700; margin:1.05rem 0 .35rem; }
+    input { width:100%; font:inherit; padding:.8rem .95rem; background:#fff; border:1.5px solid var(--line); border-radius:12px; transition:border-color .15s ease,box-shadow .15s ease; }
+    input:focus { outline:none; border-color:var(--brand); box-shadow:0 0 0 4px rgba(255,90,31,.14); }
+    .login .btn { width:100%; margin-top:1.5rem; padding:.85rem; font-size:.98rem; }
+    @media (max-width:820px) { .split { grid-template-columns:1fr; } .panel { display:none; } }
+  </style>
+</head>
+<body>
+  {{template "podbar" .}}
+  <div class="split">
+    <aside class="panel">
+      <div class="logo"><span class="logo-mark" aria-hidden="true">◆</span>{{.StoreName}}</div>
+      <div class="pitch">
+        <h2>Good things, delivered.</h2>
+        {{if .PromoBanner}}<p>{{.PromoBanner}}</p>{{end}}
+      </div>
+      <div class="floaters" aria-hidden="true"><span>👟</span><span>🎧</span><span>⌚</span><span>📷</span></div>
+    </aside>
+    <div class="form-side">
+      <div class="login">
+        <h1>Welcome back</h1>
+        <p class="sub">Sign in to start shopping.</p>
+        {{if .Error}}<div class="flash err" role="alert">{{.Error}}</div>{{end}}
+        <form method="post" action="/login">
+          <label for="username">Username</label>
+          <input id="username" name="username" autocomplete="username" required autofocus>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button class="btn" type="submit">Sign in →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

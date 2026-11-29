@@ -1,0 +1,33 @@
+config:
+  appEnv: production
+  currencySymbol: $
+  port: "8080"
+  promoBanner: Free delivery on orders over $500
+  sessionTtlMinutes: "60"
+  storeName: Oladapo Store
+k8Secommerce:
+  k8Secommerce:
+    image:
+      repository: devscalecloud/k8secommerce
+      tag: v2
+    resources:
+      limits:
+        cpu: 250m
+        memory: 128Mi
+      requests:
+        cpu: 100m
+        memory: 64Mi
+  nodeSelector: {}
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8080
+  replicas: 2
+  tolerations: []
+  topologySpreadConstraints: []
+  type: LoadBalancer
+kubernetesClusterDomain: cluster.local
+secret:
+  appPassword: "xxxxxxxxxxxxx"
+  appUsername: "xxxxxxxxxxxxx"
+  sessionSecret: "xxxxxxxxxxxxx"

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "mychart.fullname" . }}-config
+  labels:
+    app: k8secommerce
+  {{- include "mychart.labels" . | nindent 4 }}
+data:
+  APP_ENV: {{ .Values.config.appEnv | quote }}
+  CURRENCY_SYMBOL: {{ .Values.config.currencySymbol | quote }}
+  PORT: {{ .Values.config.port | quote }}
+  PROMO_BANNER: {{ .Values.config.promoBanner | quote }}
+  SESSION_TTL_MINUTES: {{ .Values.config.sessionTtlMinutes | quote }}
+  STORE_NAME: {{ .Values.config.storeName | quote }}

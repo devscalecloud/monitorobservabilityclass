@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "mychart.fullname" . }}-k8secommerce
+  labels:
+    app: k8secommerce
+  {{- include "mychart.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.k8Secommerce.type }}
+  selector:
+    app: k8secommerce
+    {{- include "mychart.selectorLabels" . | nindent 4 }}
+  ports:
+  {{- .Values.k8Secommerce.ports | toYaml | nindent 2 }}

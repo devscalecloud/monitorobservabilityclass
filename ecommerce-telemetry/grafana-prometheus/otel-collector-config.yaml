@@ -1,0 +1,75 @@
+# =============================================================================
+# OpenTelemetry Collector configuration
+# =============================================================================
+#
+# The Collector is the "post office" between our app and the storage tools:
+#
+#   app ──OTLP──▶ [ RECEIVERS ] ──▶ [ PROCESSORS ] ──▶ [ EXPORTERS ] ──▶ Prometheus / Tempo / Loki
+#                  how data         what to do         where data
+#                  comes IN         on the way         goes OUT
+#
+# After editing this file, apply your change with:  docker compose restart
+# =============================================================================
+
+
+# 1. RECEIVERS: how data gets INTO the Collector
+receivers:
+  otlp:                          # OTLP = the OpenTelemetry Protocol, what our app speaks
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318   # our app sends here (OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318)
+
+
+# 2. PROCESSORS: what happens to data on the way through
+processors:
+  batch:                         # group many small items into fewer, bigger sends
+
+
+# 3. EXPORTERS: where data goes OUT of the Collector
+exporters:
+  otlp_http/metrics:             # metrics -> Prometheus
+    endpoint: http://127.0.0.1:9090/api/v1/otlp
+    tls:
+      insecure: true
+
+  otlp_http/traces:              # traces -> Tempo
+    endpoint: http://127.0.0.1:4418
+    tls:
+      insecure: true
+
+  otlp_http/logs:                # logs -> Loki
+    endpoint: http://127.0.0.1:3100/otlp
+    tls:
+      insecure: true
+
+
+# 4. PIPELINES: connect them. Nothing above runs until it is listed here.
+#    One conveyor belt per signal: receivers -> processors -> exporters
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlp_http/metrics]
+
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlp_http/traces]
+
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlp_http/logs]
+
+  extensions: [health_check]
+
+
+# Not part of the data flow. The Grafana container checks this endpoint to know
+# the Collector has started, so leave it in.
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+    path: "/ready"

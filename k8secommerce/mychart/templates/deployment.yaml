@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "mychart.fullname" . }}-k8secommerce
+  labels:
+    app: k8secommerce
+  {{- include "mychart.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.k8Secommerce.replicas }}
+  selector:
+    matchLabels:
+      app: k8secommerce
+    {{- include "mychart.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: k8secommerce
+      {{- include "mychart.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+      - env:
+        - name: KUBERNETES_CLUSTER_DOMAIN
+          value: {{ quote .Values.kubernetesClusterDomain }}
+        envFrom:
+        - configMapRef:
+            name: {{ include "mychart.fullname" . }}-config
+        - secretRef:
+            name: {{ include "mychart.fullname" . }}-secret
+        image: {{ .Values.k8Secommerce.k8Secommerce.image.repository }}:{{ .Values.k8Secommerce.k8Secommerce.image.tag
+          | default .Chart.AppVersion }}
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 2
+        name: k8secommerce
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 2
+          periodSeconds: 5
+          timeoutSeconds: 2
+        resources: {{- toYaml .Values.k8Secommerce.k8Secommerce.resources | nindent 10
+          }}
+      nodeSelector: {{- toYaml .Values.k8Secommerce.nodeSelector | nindent 8 }}
+      serviceAccountName: {{ include "mychart.serviceAccountName" . }}
+      tolerations: {{- toYaml .Values.k8Secommerce.tolerations | nindent 8 }}
+      topologySpreadConstraints: {{- toYaml .Values.k8Secommerce.topologySpreadConstraints
+        | nindent 8 }}

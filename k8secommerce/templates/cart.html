@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Your cart · {{.StoreName}}</title>
+  {{template "head" .}}
+  <style>
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:1.25rem; align-items:start; margin-top:1.5rem; }
+    .line { display:flex; align-items:center; gap:1rem; padding:1.1rem 1.25rem; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+    .line:last-child { border-bottom:0; }
+    .thumb { font-size:2rem; background:linear-gradient(145deg,#ffe9dc,#ffd3b9); border-radius:14px; width:4.25rem; height:4.25rem; display:grid; place-items:center; flex:none; }
+    .name { flex:1; min-width:150px; font-weight:700; }
+    .name small { display:block; color:var(--muted); font-weight:500; font-size:.84rem; }
+    .stepper { display:inline-flex; align-items:center; border:1px solid var(--line); border-radius:999px; padding:.15rem; }
+    .stepper button { width:1.9rem; height:1.9rem; border:0; border-radius:50%; background:transparent; font-weight:700; font-size:1.05rem; line-height:1; }
+    .stepper button:hover:not(:disabled) { background:var(--pale); color:var(--brand-deep); }
+    .stepper button:disabled { color:#c8c1b5; cursor:not-allowed; }
+    .stepper output { min-width:1.8rem; text-align:center; font-weight:700; font-size:.92rem; }
+    .subtotal { font-weight:800; min-width:5.5rem; text-align:right; }
+    .remove { background:none; border:0; color:var(--muted); font-size:.82rem; font-weight:600; text-decoration:underline; padding:.25rem; }
+    .remove:hover { color:var(--err); }
+    .summary { padding:1.4rem; position:sticky; top:5rem; }
+    .summary h2 { font-size:1.1rem; font-weight:800; letter-spacing:-.02em; margin-bottom:1rem; }
+    .row { display:flex; justify-content:space-between; color:var(--muted); font-size:.92rem; margin-bottom:.55rem; }
+    .row.total { color:var(--ink); border-top:1px solid var(--line); margin-top:.9rem; padding-top:.9rem; align-items:baseline; font-weight:700; }
+    .amount { font-size:1.55rem; font-weight:800; letter-spacing:-.03em; }
+    .summary .btn { width:100%; margin-top:1rem; padding:.85rem; }
+    .back { display:block; text-align:center; margin-top:.8rem; font-size:.86rem; font-weight:600; color:var(--muted); }
+    .empty { padding:4rem 1rem; text-align:center; margin-top:1.5rem; }
+    .empty .big { font-size:3.5rem; }
+    .empty h2 { font-size:1.25rem; font-weight:800; margin-top:.5rem; }
+    .empty p { color:var(--muted); margin-bottom:1.25rem; }
+    @media (max-width:860px) { .layout { grid-template-columns:1fr; } .summary { position:static; } }
+  </style>
+</head>
+<body>
+  {{template "header" .}}
+  <main>
+    <h1>Your cart</h1>
+    {{if .Lines}}
+    <div class="layout">
+      <section class="card" aria-label="Cart items">
+        {{range .Lines}}
+        <div class="line">
+          <div class="thumb" aria-hidden="true">{{.Product.Emoji}}</div>
+          <div class="name">{{.Product.Name}}<small>{{money .Product.PriceCents}} each</small></div>
+          <form class="stepper" method="post" action="/cart/update">
+            <input type="hidden" name="product_id" value="{{.Product.ID}}">
+            <button type="submit" name="quantity" value="{{add .Quantity -1}}" aria-label="Decrease quantity of {{.Product.Name}}">−</button>
+            <output>{{.Quantity}}</output>
+            <button type="submit" name="quantity" value="{{add .Quantity 1}}" aria-label="Increase quantity of {{.Product.Name}}"{{if ge .Quantity 99}} disabled{{end}}>+</button>
+          </form>
+          <div class="subtotal">{{money .SubtotalCents}}</div>
+          <form method="post" action="/cart/update">
+            <input type="hidden" name="product_id" value="{{.Product.ID}}">
+            <input type="hidden" name="quantity" value="0">
+            <button class="remove" type="submit" aria-label="Remove {{.Product.Name}}">Remove</button>
+          </form>
+        </div>
+        {{end}}
+      </section>
+      <aside class="card summary">
+        <h2>Order summary</h2>
+        <div class="row"><span>Items</span><span>{{.CartCount}}</span></div>
+        <div class="row total"><span>Total</span><span class="amount">{{money .TotalCents}}</span></div>
+        <form method="post" action="/checkout"><button class="btn" type="submit">Place order →</button></form>
+        <a class="back" href="/shop">Continue shopping</a>
+      </aside>
+    </div>
+    {{else}}
+    <div class="card empty">
+      <div class="big" aria-hidden="true">🛒</div>
+      <h2>Your cart is empty</h2>
+      <p>Find something you like and it'll show up here.</p>
+      <a class="btn" href="/shop">Browse products</a>
+    </div>
+    {{end}}
+  </main>
+</body>
+</html>

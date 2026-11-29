@@ -1,0 +1,84 @@
+# STACK 2: the shop + Datadog
+#
+#   cd datadog
+#   cp .env.example .env        # then paste your DD_API_KEY and set DD_SITE in .env
+#   docker compose up --build -d
+#   ../loadgen.sh http://localhost:8081     # generate traffic
+#   docker compose down                     # stops everything in this stack (and only this stack)
+#
+#   http://localhost:8081  the shop     (dapo / xxxxxxxxxxxxx)
+#   https://app.datadoghq.com (or your site): APM, Logs, Metrics, Infrastructure -> Containers
+#
+#   ┌───────────┐  OTLP :4318  ┌───────────────┐   HTTPS   ┌──────────────────┐
+#   │ ecommerce │ ───────────▶ │ datadog-agent │ ────────▶ │ Datadog (cloud)  │
+#   │ (our app) │              │               │           └──────────────────┘
+#   └───────────┘              └───────▲───────┘
+#                                      │ also watches every container on this machine
+#                              Docker engine (CPU, memory, network, disk, logs)
+#
+# The app is exactly the same as in the Grafana stack. Only OTEL_EXPORTER_OTLP_ENDPOINT
+# changes: it now points at the Datadog Agent instead of an OpenTelemetry Collector.
+
+name: ecommerce-datadog
+
+services:
+
+  # Our Go app (main.go + telemetry.go), built from the parent folder.
+  ecommerce:
+    build: ..
+    ports:
+      - "8081:8080"   # 8081 on your machine, so it can run next to the Grafana stack (8080)
+    environment:
+      APP_ENV: docker
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://datadog-agent:4318   # <- the only real difference
+      OTEL_SERVICE_NAME: ecommerce
+      PAYMENT_FAILURE_RATE: "0.1"
+    labels:
+      # Datadog "unified service tagging": links this container's CPU/memory to
+      # the `ecommerce` service in APM.
+      com.datadoghq.tags.service: ecommerce
+      com.datadoghq.tags.env: docker
+      com.datadoghq.tags.version: "1.0.0"
+    depends_on:
+      - datadog-agent
+
+  # The Datadog Agent: receives OpenTelemetry data from the app AND monitors
+  # every container running on this machine.
+  datadog-agent:
+    image: gcr.io/datadoghq/agent:7
+    # Share the machine's process list with the Agent. Needed for the Processes
+    # view, and without it the Agent's OpenTelemetry receiver fails to start.
+    pid: host
+    environment:
+      # Read from the .env file in this folder (never commit that file).
+      DD_API_KEY: ${DD_API_KEY:?Set DD_API_KEY in datadog/.env}
+      DD_SITE: ${DD_SITE:-datadoghq.com}
+      DD_HOSTNAME: wsl-devscale            # WSL hostnames are not detected reliably
+      DD_ENV: docker
+      # With `pid: host`, the container's own /proc already lists the host's processes.
+      # On Docker Desktop the /host/proc mount below shows a DIFFERENT process list,
+      # so the Agent can't find itself there and its OpenTelemetry receiver refuses
+      # to start ("failed to register process metrics: process does not exist").
+      HOST_PROC: /proc
+
+      # 1. Accept OpenTelemetry (OTLP) data from our app: metrics, traces and logs.
+      DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_HTTP_ENDPOINT: 0.0.0.0:4318
+      DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_GRPC_ENDPOINT: 0.0.0.0:4317
+      DD_OTLP_CONFIG_LOGS_ENABLED: "true"
+
+      # 2. Collect the logs every container prints.
+      DD_LOGS_ENABLED: "true"
+      DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL: "true"
+      # ...except our app's: those already arrive via OpenTelemetry, linked to
+      # their traces. Without this line every app log would show up twice.
+      DD_CONTAINER_EXCLUDE_LOGS: "name:ecommerce-datadog-ecommerce"
+
+      # 3. Live processes and containers views.
+      DD_PROCESS_CONFIG_PROCESS_COLLECTION_ENABLED: "true"
+      DD_PROCESS_CONFIG_CONTAINER_COLLECTION_ENABLED: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro                # see all containers
+      - /proc/:/host/proc/:ro                                       # host + process stats
+      - /sys/fs/cgroup/:/host/sys/fs/cgroup:ro                      # per-container CPU / memory
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro    # container log files
+      - /etc/passwd:/etc/passwd:ro                                  # process owner names
